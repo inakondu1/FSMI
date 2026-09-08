@@ -349,7 +349,9 @@ nav a:hover{
 Welcome <b>{{.Name}}</b>
 </span>
 
+{{if eq .Role "admin"}}
 <a href="/admin">Dashboard</a>
+{{end}}
 
 <a href="/logout">Logout</a>
 
