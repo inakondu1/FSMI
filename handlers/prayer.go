@@ -21,7 +21,15 @@ func PrayerHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		tmpl.Execute(w, nil)
+		success := r.URL.Query().Get("success")
+
+		data := struct {
+			Success bool
+		}{
+			Success: success == "1",
+		}
+
+		tmpl.Execute(w, data)
 		return
 	}
 
@@ -37,7 +45,7 @@ func PrayerHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.Redirect(w, r, "/prayer", http.StatusSeeOther)
+	http.Redirect(w, r, "/prayer?success=1", http.StatusSeeOther)
 }
 
 // ================= ADMIN VIEW PRAYERS =================

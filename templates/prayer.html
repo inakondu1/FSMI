@@ -67,6 +67,23 @@ button:hover{
 background:#700000;
 }
 
+.success-message{
+background:#f0fff4;
+border:1px solid #9ad6ad;
+color:#176b35;
+padding:16px 18px;
+border-radius:8px;
+margin-bottom:25px;
+line-height:1.6;
+}
+
+.success-title{
+display:block;
+font-size:17px;
+font-weight:bold;
+margin-bottom:5px;
+}
+
 .back{
 display:inline-block;
 margin-top:20px;
@@ -98,6 +115,14 @@ padding:20px;
 </header>
 
 <div class="container">
+
+{{if .Success}}
+<div class="success-message">
+    <span class="success-title">🙏 Prayer Request Submitted</span>
+    Thank you for sharing your prayer request with us.
+    Your request has been received and will be kept in prayer.
+</div>
+{{end}}
 
 <h2>Submit Your Prayer Request</h2>
 

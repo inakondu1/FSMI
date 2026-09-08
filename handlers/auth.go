@@ -52,56 +52,78 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
-	if r.Method == http.MethodGet {
+        if r.Method == http.MethodGet {
 
-		tmpl, err := template.ParseFiles("templates/login.html")
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
+                tmpl, err := template.ParseFiles("templates/login.html")
+                if err != nil {
+                        http.Error(w, err.Error(), http.StatusInternalServerError)
+                        return
+                }
 
-		tmpl.Execute(w, nil)
-		return
-	}
+                tmpl.Execute(w, nil)
+                return
+        }
 
-	if r.Method == http.MethodPost {
+        if r.Method == http.MethodPost {
 
-		phone := r.FormValue("phone")
-		password := r.FormValue("password")
+                phone := r.FormValue("phone")
+                password := r.FormValue("password")
 
-		user, err := database.GetUserByPhone(phone)
-		if err != nil {
-			http.Error(w, "Invalid phone or password", http.StatusUnauthorized)
-			return
-		}
+                tmpl, err := template.ParseFiles("templates/login.html")
+                if err != nil {
+                        http.Error(w, err.Error(), http.StatusInternalServerError)
+                        return
+                }
 
-		if user.Password != password {
-			http.Error(w, "Invalid phone or password", http.StatusUnauthorized)
-			return
-		}
+                user, err := database.GetUserByPhone(phone)
+                if err != nil {
+                        data := struct {
+                                Error string
+                                Phone string
+                        }{
+                                Error: "The phone number or password you entered is incorrect. Please try again.",
+                                Phone: phone,
+                        }
 
-		session, _ := middleware.Store.Get(r, "church-session")
+                        tmpl.Execute(w, data)
+                        return
+                }
 
-		session.Values["user_id"] = user.ID
-		session.Values["name"] = user.FullName
-		session.Values["role"] = user.Role
+                if user.Password != password {
+                        data := struct {
+                                Error string
+                                Phone string
+                        }{
+                                Error: "The phone number or password you entered is incorrect. Please try again.",
+                                Phone: phone,
+                        }
 
-		println("================================")
-		println("Name:", user.FullName)
-		println("Role:", user.Role)
-		println("================================")
+                        tmpl.Execute(w, data)
+                        return
+                }
 
-		err = session.Save(r, w)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
+                session, _ := middleware.Store.Get(r, "church-session")
 
-		if user.Role == "admin" {
-			http.Redirect(w, r, "/admin", http.StatusSeeOther)
-			return
-		}
+                session.Values["user_id"] = user.ID
+                session.Values["name"] = user.FullName
+                session.Values["role"] = user.Role
 
-		http.Redirect(w, r, "/home", http.StatusSeeOther)
-	}
+                println("================================")
+                println("Name:", user.FullName)
+                println("Role:", user.Role)
+                println("================================")
+
+                err = session.Save(r, w)
+                if err != nil {
+                        http.Error(w, err.Error(), http.StatusInternalServerError)
+                        return
+                }
+
+                if user.Role == "admin" {
+                        http.Redirect(w, r, "/admin", http.StatusSeeOther)
+                        return
+                }
+
+                http.Redirect(w, r, "/home", http.StatusSeeOther)
+        }
 }
